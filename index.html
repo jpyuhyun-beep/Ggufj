@@ -28,7 +28,7 @@
 </div>
 <dialog id="compose"><form id="letter-form"><div class="dialog-top"><div><h2>새해 편지 보내기</h2><p>편지는 새해까지 봉인되고, 새해가 되면 편지함 주인만 읽을 수 있어요.</p></div><button type="button" class="close" data-close="compose" aria-label="닫기">×</button></div><label for="author">보내는 사람</label><input id="author" maxlength="30" placeholder="이름 또는 익명" autocomplete="off"><label for="message">편지 내용</label><textarea id="message" required maxlength="2000" placeholder="새해에 전하고 싶은 마음을 적어 주세요."></textarea><small class="limit" id="length">0 / 2,000자</small><button class="primary full" id="send" type="submit">편지 봉인해 보내기</button><div class="status" id="form-status" role="status"></div></form></dialog>
 <dialog id="read"><div class="dialog-top"><div><h2 id="read-title">봉인된 편지</h2><p id="read-from"></p></div><button class="close" data-close="read" aria-label="닫기">×</button></div><div id="read-body"></div><button class="secondary full" data-close="read" style="margin-top:15px">닫기</button></dialog>
-<dialog id="owner"><form id="owner-form"><div class="dialog-top"><div><h2>편지함 주인 로그인</h2><p id="owner-note">편지함 주인만 새해에 모든 편지를 읽을 수 있어요.</p></div><button type="button" class="close" data-close="owner" aria-label="닫기">×</button></div><div id="owner-fields"><label for="owner-password">관리자 비밀번호</label><input type="password" id="owner-password" autocomplete="current-password" placeholder="비밀번호를 입력하세요" required></div><button id="owner-submit" type="submit" class="primary full" style="margin-top:18px">로그인</button><div id="owner-status" class="status" role="status"></div></form></dialog>
+<dialog id="owner"><form id="owner-form"><div class="dialog-top"><div><h2>편지함 주인 로그인</h2><p id="owner-note">편지함 주인만 새해에 모든 편지를 읽을 수 있어요.</p></div><button type="button" class="close" data-close="owner" aria-label="닫기">×</button></div><div id="owner-fields"><label for="owner-password">관리자 비밀번호</label><input type="password" id="owner-password" autocomplete="current-password" placeholder="비밀번호를 입력하세요" required><button class="link" type="button" id="password-toggle" style="display:block;margin:8px 0 0 auto" aria-pressed="false">비밀번호 보기</button></div><button id="owner-submit" type="submit" class="primary full" style="margin-top:18px">로그인</button><div id="owner-status" class="status" role="status"></div></form></dialog>
 <dialog id="setup"><div class="dialog-top"><div><h2>공유 편지함 연결하기</h2><p>여러 사람이 보낸 편지를 한 화면에서 받으려면 서버 저장소가 필요합니다.</p></div><button class="close" data-close="setup" aria-label="닫기">×</button></div><div class="setup-content"><ol><li>Supabase Authentication → Users에서 관리자 전용 이메일(공개 소스에 표시될 수 있으니 개인 이메일 대신 전용 이메일 권장)과 본인만 아는 비밀번호로 사용자 계정을 만들고 UID를 복사합니다.</li><li>아래에 본인의 UID를 붙여 넣은 뒤 SQL을 복사해 SQL Editor에서 실행합니다. 기존 편지 데이터는 유지됩니다.</li><li>파일 소스의 <code>SUPABASE_URL</code>과 <code>SUPABASE_ANON_KEY</code>를 본인 프로젝트 URL 및 공개 anon/publishable 키로 변경하고, <code>ADMIN_LOGIN_EMAIL</code>에 관리자 전용 이메일을 입력합니다. 비밀번호와 service_role 비밀 키는 절대 HTML에 넣지 마세요.</li><li>수정한 파일을 호스팅하고 주소를 공유하세요. 방문객은 가입 없이 편지를 보낼 수 있고, 주인만 로그인해 편지를 읽을 수 있습니다.</li></ol><label for="setup-uid">편지함 주인의 Supabase 사용자 UID</label><input id="setup-uid" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off"><p>서버가 날짜와 관리자 UID를 확인하며, 일반 방문객에게는 공개일 이후에도 본문을 보내지 않습니다. </p></div><button id="copy-sql" class="primary full">연동 SQL 복사</button><div id="copy-status" class="status" role="status"></div></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <script type="text/plain" id="setup-sql">
@@ -208,9 +208,13 @@ function logout(){
  authVersion++;accessToken='';owner=false;letters=letters.map(x=>({...x,body:null}));$('read-body').replaceChildren();render();refresh();
 }
 $('owner-logout').addEventListener('click',()=>{logout();toast('관리자 로그아웃 완료');});
+$('password-toggle').addEventListener('click',()=>{
+ const field=$('owner-password');const show=field.type==='password';field.type=show?'text':'password';
+ $('password-toggle').textContent=show?'비밀번호 숨기기':'비밀번호 보기';$('password-toggle').setAttribute('aria-pressed',String(show));
+});
 $('owner-open').addEventListener('click',()=>{
  if(!CONFIGURED){showDialog('setup');return;}
- $('owner-status').textContent='';$('owner-password').value='';
+ $('owner-status').textContent='';$('owner-password').value='';$('owner-password').type='password';$('password-toggle').textContent='비밀번호 보기';$('password-toggle').setAttribute('aria-pressed','false');
  $('owner-note').textContent='본인만 아는 관리자 비밀번호를 입력해 주세요.';
  showDialog('owner');
 });
@@ -221,14 +225,24 @@ $('owner-form').addEventListener('submit',async e=>{
   if(!CONFIGURED)throw new Error('편지함 서버 연동이 필요합니다.');
   if(!ADMIN_LOGIN_EMAIL.trim())throw new Error('공유 연동 안내에 따라 관리자 이메일을 먼저 설정해 주세요.');
   const res=await fetch(SUPABASE_URL.replace(/\/$/,'')+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:ADMIN_LOGIN_EMAIL.trim(),password}),cache:'no-store'});
-  if(!res.ok)throw new Error('관리자 비밀번호를 확인해 주세요.');
+  if(!res.ok){
+   const detail=await res.json().catch(()=>({}));
+   const code=String(detail.error_code||detail.code||detail.error||'');
+   let message;
+   if(code==='invalid_credentials'||/invalid login credentials/i.test(detail.msg||detail.message||''))message='관리자 계정의 비밀번호가 일치하지 않습니다. Authentication → Users에서 만든 비밀번호를 입력해 주세요. (데이터베이스 비밀번호 아님)';
+   else if(code==='email_not_confirmed')message='관리자 이메일 인증이 완료되지 않았습니다. Supabase Authentication → Users에서 확인해 주세요.';
+   else if(code==='email_provider_disabled')message='Supabase에서 이메일 로그인이 비활성화되어 있습니다.';
+   else if(res.status===429)message='로그인 시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.';
+   else message='인증 서버 오류 (HTTP '+res.status+(code?' / '+code:'')+').';
+   throw new Error(message);
+  }
   const data=await res.json();if(!data.access_token)throw new Error('로그인에 실패했습니다.');
   accessToken=data.access_token;authVersion++;
   const check=await rpc('newyear_list');
   if(check.is_owner!==true){logout();throw new Error('편지함 주인으로 등록된 계정이 아닙니다.');}
   owner=true;unlocked=check.unlocked===true;const server=Date.parse(check.server_time);if(Number.isFinite(server)){offset=server-Date.now();synced=true;}
   letters=check.letters.map(x=>({...x,body:canRead()?x.body:null}));render();tick();$('owner-password').value='';closeDialog('owner');toast('편지함 주인으로 로그인했어요.');
- }catch(err){logout();$('owner-status').textContent=err.message||'로그인에 실패했습니다.';}finally{submit.disabled=false;}
+ }catch(err){logout();$('owner-status').textContent=err instanceof TypeError?'인증 서버에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.':err.message||'로그인에 실패했습니다.';}finally{submit.disabled=false;}
 });
 $('mode-text').textContent=CONFIGURED?'새해의 편지함 · 한국시간 기준 공개':'서버 연결 필요';
 $('setup-open').hidden=CONFIGURED&&Boolean(ADMIN_LOGIN_EMAIL.trim());
