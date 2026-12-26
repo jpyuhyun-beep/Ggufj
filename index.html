@@ -28,8 +28,8 @@
 </div>
 <dialog id="compose"><form id="letter-form"><div class="dialog-top"><div><h2>새해 편지 보내기</h2><p>편지는 새해까지 봉인되고, 새해가 되면 편지함 주인만 읽을 수 있어요.</p></div><button type="button" class="close" data-close="compose" aria-label="닫기">×</button></div><label for="author">보내는 사람</label><input id="author" maxlength="30" placeholder="이름 또는 익명" autocomplete="off"><label for="message">편지 내용</label><textarea id="message" required maxlength="2000" placeholder="새해에 전하고 싶은 마음을 적어 주세요."></textarea><small class="limit" id="length">0 / 2,000자</small><button class="primary full" id="send" type="submit">편지 봉인해 보내기</button><div class="status" id="form-status" role="status"></div></form></dialog>
 <dialog id="read"><div class="dialog-top"><div><h2 id="read-title">봉인된 편지</h2><p id="read-from"></p></div><button class="close" data-close="read" aria-label="닫기">×</button></div><div id="read-body"></div><button class="secondary full" data-close="read" style="margin-top:15px">닫기</button></dialog>
-<dialog id="owner"><form id="owner-form"><div class="dialog-top"><div><h2>편지함 주인 로그인</h2><p id="owner-note">편지함 주인만 새해에 모든 편지를 읽을 수 있어요.</p></div><button type="button" class="close" data-close="owner" aria-label="닫기">×</button></div><div id="owner-fields"><label for="owner-email">이메일</label><input type="email" id="owner-email" autocomplete="username"><label for="owner-password">비밀번호</label><input type="password" id="owner-password" autocomplete="current-password"></div><button id="owner-submit" type="submit" class="primary full" style="margin-top:18px">로그인</button><div id="owner-status" class="status" role="status"></div></form></dialog>
-<dialog id="setup"><div class="dialog-top"><div><h2>공유 편지함 연결하기</h2><p>여러 사람이 보낸 편지를 한 화면에서 받으려면 서버 저장소가 필요합니다.</p></div><button class="close" data-close="setup" aria-label="닫기">×</button></div><div class="setup-content"><ol><li>Supabase Authentication → Users에서 본인의 이메일과 비밀번호로 사용자 계정을 만들고 사용자 UID를 복사합니다.</li><li>아래에 본인의 UID를 붙여 넣은 뒤 SQL을 복사해 SQL Editor에서 실행합니다. 기존 편지 데이터는 유지됩니다.</li><li>파일 소스의 <code>SUPABASE_URL</code>과 <code>SUPABASE_ANON_KEY</code>를 본인 프로젝트 URL 및 공개 anon/publishable 키로 변경합니다. service_role 비밀 키는 넣지 마세요.</li><li>수정한 파일을 호스팅하고 주소를 공유하세요. 방문객은 가입 없이 편지를 보낼 수 있고, 주인만 로그인해 편지를 읽을 수 있습니다.</li></ol><label for="setup-uid">편지함 주인의 Supabase 사용자 UID</label><input id="setup-uid" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off"><p>공유 모드에서는 서버가 날짜와 관리자 UID를 확인하며, 일반 방문객에게는 공개일 이후에도 본문을 보내지 않습니다. 테스트 모드는 실제 보안이 적용되지 않으므로 비밀 편지를 받지 마세요.</p></div><button id="copy-sql" class="primary full">연동 SQL 복사</button><div id="copy-status" class="status" role="status"></div></dialog>
+<dialog id="owner"><form id="owner-form"><div class="dialog-top"><div><h2>편지함 주인 로그인</h2><p id="owner-note">편지함 주인만 새해에 모든 편지를 읽을 수 있어요.</p></div><button type="button" class="close" data-close="owner" aria-label="닫기">×</button></div><div id="owner-fields"><label for="owner-password">관리자 비밀번호</label><input type="password" id="owner-password" autocomplete="current-password" placeholder="비밀번호를 입력하세요" required><div id="confirm-field" hidden><label for="owner-confirm">비밀번호 확인</label><input type="password" id="owner-confirm" autocomplete="new-password" placeholder="같은 비밀번호를 다시 입력하세요"></div></div><button id="owner-submit" type="submit" class="primary full" style="margin-top:18px">로그인</button><div id="owner-status" class="status" role="status"></div></form></dialog>
+<dialog id="setup"><div class="dialog-top"><div><h2>공유 편지함 연결하기</h2><p>여러 사람이 보낸 편지를 한 화면에서 받으려면 서버 저장소가 필요합니다.</p></div><button class="close" data-close="setup" aria-label="닫기">×</button></div><div class="setup-content"><ol><li>Supabase Authentication → Users에서 관리자 전용 이메일(공개 소스에 표시될 수 있으니 개인 이메일 대신 전용 이메일 권장)과 본인만 아는 비밀번호로 사용자 계정을 만들고 UID를 복사합니다.</li><li>아래에 본인의 UID를 붙여 넣은 뒤 SQL을 복사해 SQL Editor에서 실행합니다. 기존 편지 데이터는 유지됩니다.</li><li>파일 소스의 <code>SUPABASE_URL</code>과 <code>SUPABASE_ANON_KEY</code>를 본인 프로젝트 URL 및 공개 anon/publishable 키로 변경하고, <code>ADMIN_LOGIN_EMAIL</code>에 관리자 전용 이메일을 입력합니다. 비밀번호와 service_role 비밀 키는 절대 HTML에 넣지 마세요.</li><li>수정한 파일을 호스팅하고 주소를 공유하세요. 방문객은 가입 없이 편지를 보낼 수 있고, 주인만 로그인해 편지를 읽을 수 있습니다.</li></ol><label for="setup-uid">편지함 주인의 Supabase 사용자 UID</label><input id="setup-uid" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off"><p>공유 모드에서는 서버가 날짜와 관리자 UID를 확인하며, 일반 방문객에게는 공개일 이후에도 본문을 보내지 않습니다. 테스트 모드는 실제 보안이 적용되지 않으므로 비밀 편지를 받지 마세요.</p></div><button id="copy-sql" class="primary full">연동 SQL 복사</button><div id="copy-status" class="status" role="status"></div></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <script type="text/plain" id="setup-sql">
 -- Supabase SQL Editor에서 실행 (2027-01-01 00:00 한국시간)
@@ -92,9 +92,12 @@ commit;
 // 공유 모드: 아래 두 값을 본인의 Supabase 프로젝트 정보로 변경하세요.
 const SUPABASE_URL = '';
 const SUPABASE_ANON_KEY = '';
+// 관리자 로그인용 전용 이메일만 입력합니다. 비밀번호는 Supabase Auth에서 설정하세요.
+const ADMIN_LOGIN_EMAIL = '';
 const SHARED = Boolean(SUPABASE_URL.trim() && SUPABASE_ANON_KEY.trim());
 const UNLOCK = Date.parse('2027-01-01T00:00:00+09:00');
 const STORAGE = 'newyear-letterbox-2027-v1';
+const TEST_PASSWORD_KEY = 'newyear-letterbox-test-password-v1';
 const $ = id => document.getElementById(id);
 let letters = [], unlocked = false, owner = false, accessToken = '', authVersion = 0, offset = 0, synced = !SHARED, refreshing = false, activeRead = null, toastTimer, retryAt = 0, arrival = null, pendingRefresh = false;
 const formatter = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
@@ -209,19 +212,47 @@ function logout(){
  authVersion++;accessToken='';owner=false;letters=letters.map(x=>({...x,body:null}));$('read-body').replaceChildren();render();refresh();
 }
 $('owner-logout').addEventListener('click',()=>{logout();toast('관리자 로그아웃 완료');});
+function testPasswordRecord(){
+ const raw=localStorage.getItem(TEST_PASSWORD_KEY);if(!raw)return null;
+ const data=JSON.parse(raw);if(!data||typeof data.salt!=='string'||typeof data.hash!=='string')throw new Error('테스트 비밀번호 데이터에 문제가 있습니다.');return data;
+}
+function hex(bytes){return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');}
+async function derivePassword(password,salt){
+ if(!globalThis.crypto?.subtle)throw new Error('이 브라우저에서는 비밀번호 처리를 지원하지 않습니다. HTTPS 주소에서 실행해 주세요.');
+ const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
+ const saltBytes=Uint8Array.from(salt.match(/.{2}/g)||[],h=>parseInt(h,16));
+ return hex(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:saltBytes,iterations:150000,hash:'SHA-256'},key,256)));
+}
 $('owner-open').addEventListener('click',()=>{
- $('owner-status').textContent='';$('owner-fields').hidden=!SHARED;
- $('owner-email').required=SHARED;$('owner-password').required=SHARED;
- $('owner-note').textContent=SHARED?'등록된 편지함 주인 계정으로 로그인해 주세요.':'테스트 전용입니다. 실제 인증 없이 관리자 화면을 미리 볼 수 있습니다. 개인 편지는 공유 모드 연결 후 받아 주세요.';
- $('owner-submit').textContent=SHARED?'로그인':'관리자 미리보기';
+ $('owner-status').textContent='';$('owner-password').value='';$('owner-confirm').value='';
+ let first=false;
+ try{first=!SHARED&&!testPasswordRecord();}catch(e){$('owner-status').textContent=e.message;}
+ $('confirm-field').hidden=!first;$('owner-confirm').required=first;
+ $('owner-password').autocomplete=first?'new-password':'current-password';
+ $('owner-submit').textContent=first?'비밀번호 설정':'로그인';
+ $('owner-note').textContent=SHARED?'본인만 아는 관리자 비밀번호를 입력해 주세요.':first?'테스트 비밀번호를 설정하세요 (8자 이상). 실제 보안은 공유 연동 후 적용됩니다.':'테스트 비밀번호를 입력해 주세요. 실제 보안은 공유 연동 후 적용됩니다.';
  showDialog('owner');
 });
 $('owner-form').addEventListener('submit',async e=>{
  e.preventDefault();const submit=$('owner-submit');submit.disabled=true;$('owner-status').textContent='';
+ const password=$('owner-password').value;
  try{
-  if(!SHARED){owner=true;authVersion++;render();closeDialog('owner');await refresh();toast('관리자 테스트 모드');return;}
-  const res=await fetch(SUPABASE_URL.replace(/\/$/,'')+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:$('owner-email').value.trim(),password:$('owner-password').value}),cache:'no-store'});
-  if(!res.ok)throw new Error('이메일 또는 비밀번호를 확인해 주세요.');
+  if(!SHARED){
+   const record=testPasswordRecord();
+   if(!record){
+    if(password.length<8)throw new Error('비밀번호는 8자 이상으로 설정해 주세요.');
+    if(password!==$('owner-confirm').value)throw new Error('비밀번호 확인이 일치하지 않습니다.');
+    const salt=hex(crypto.getRandomValues(new Uint8Array(16)));
+    const hash=await derivePassword(password,salt);
+    localStorage.setItem(TEST_PASSWORD_KEY,JSON.stringify({salt,hash}));
+    $('confirm-field').hidden=true;$('owner-confirm').required=false;$('owner-password').autocomplete='current-password';$('owner-submit').textContent='로그인';$('owner-note').textContent='비밀번호가 설정됐어요. 다시 입력해 로그인해 주세요.';$('owner-password').value='';$('owner-confirm').value='';return;
+   }
+   if(await derivePassword(password,record.salt)!==record.hash)throw new Error('관리자 비밀번호가 일치하지 않습니다.');
+   owner=true;authVersion++;render();$('owner-password').value='';closeDialog('owner');await refresh();toast('관리자 테스트 모드 로그인 완료');return;
+  }
+  if(!ADMIN_LOGIN_EMAIL.trim())throw new Error('공유 연동 안내에 따라 관리자 이메일을 먼저 설정해 주세요.');
+  const res=await fetch(SUPABASE_URL.replace(/\/$/,'')+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:ADMIN_LOGIN_EMAIL.trim(),password}),cache:'no-store'});
+  if(!res.ok)throw new Error('관리자 비밀번호를 확인해 주세요.');
   const data=await res.json();if(!data.access_token)throw new Error('로그인에 실패했습니다.');
   accessToken=data.access_token;authVersion++;
   const check=await rpc('newyear_list');
@@ -230,7 +261,7 @@ $('owner-form').addEventListener('submit',async e=>{
   letters=check.letters.map(x=>({...x,body:canRead()?x.body:null}));render();tick();$('owner-password').value='';closeDialog('owner');toast('편지함 주인으로 로그인했어요.');
  }catch(err){logout();$('owner-status').textContent=err.message||'로그인에 실패했습니다.';}finally{submit.disabled=false;}
 });
-$('mode-text').textContent=SHARED?'공유 편지함 · 한국시간 기준 공개':'테스트 모드 · 기기 내 저장 및 인증 미리보기. 실제 개인 편지는 공유 연동 후 받으세요.';
+$('mode-text').textContent=SHARED?'공유 편지함 · 한국시간 기준 공개':'테스트 모드 · 기기 내 저장 및 비밀번호 테스트. 실제 개인 편지는 공유 연동 후 받으세요.';
 window.addEventListener('storage',e=>{if(!SHARED&&e.key===STORAGE)refresh();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 setInterval(tick,1000);setInterval(refresh,SHARED?15000:60000);refresh();
